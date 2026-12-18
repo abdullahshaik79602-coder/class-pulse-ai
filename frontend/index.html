@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassPulse AI — Privacy-First Multimodal Classroom Analytics</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">CP</div>
+        <div>
+          <h1 class="brand-title">ClassPulse AI</h1>
+          <p class="brand-subtitle" id="session-title-label">CS-301: Multimodal Machine Learning</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Primary Navigation">
+        <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
+        <button class="tab-btn" data-tab="analytics" role="tab" aria-selected="false">Analytics</button>
+        <button class="tab-btn" data-tab="students" role="tab" aria-selected="false">Students</button>
+        <button class="tab-btn" data-tab="reports" role="tab" aria-selected="false">Reports</button>
+        <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+      </nav>
+
+      <div class="status-cluster">
+        <span class="pill pill-privacy" id="privacy-pill">SHA-256 Anon: ON</span>
+        <span class="pill pill-api" id="api-status-pill">API: Checking...</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active" role="tabpanel">
+        <!-- Quick Controls Bar -->
+        <div class="control-bar card">
+          <div class="control-group">
+            <span class="control-label">Simulation Presets:</span>
+            <button class="btn btn-preset" data-preset="high_focus">High Focus</button>
+            <button class="btn btn-preset" data-preset="qa_spike">Q&amp;A Spike</button>
+            <button class="btn btn-preset btn-warn" data-preset="confusion">Confusion</button>
+            <button class="btn btn-preset btn-info" data-preset="low_light">Low Light</button>
+          </div>
+          <div class="control-group">
+            <button class="btn btn-primary" id="btn-toggle-sensors">Enable Camera &amp; Mic</button>
+            <span class="sensor-badge" id="sensor-status-badge">Sensors: Simulated</span>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          <article class="card kpi-card ring-card">
+            <div class="card-head">
+              <h2>Live Engagement</h2>
+              <span class="badge" id="lowlight-boost-badge">1.00x Light Gain</span>
+            </div>
+            <div class="ring-layout">
+              <svg class="ring-svg" viewBox="0 0 140 140" aria-label="Engagement Gauge">
+                <circle class="ring-track" cx="70" cy="70" r="56" />
+                <circle class="ring-fill" id="engagement-ring-fill" cx="70" cy="70" r="56" />
+                <text class="ring-value" x="70" y="68" id="engagement-value">--%</text>
+                <text class="ring-sub" x="70" y="88">FUSED SCORE</text>
+              </svg>
+              <div class="ring-meta">
+                <div class="meta-row"><span>Visual Activity</span><strong id="meta-video">--%</strong></div>
+                <div class="meta-row"><span>Audio Activity</span><strong id="meta-audio">--%</strong></div>
+                <div class="meta-row"><span>Text Participation</span><strong id="meta-text">--%</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="card-head">
+              <h2>Attention Indicator</h2>
+              <span class="badge" id="attention-badge">Nominal</span>
+            </div>
+            <div class="kpi-big-num" id="attention-value">--%</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="attention-bar" style="width: 0%"></div>
+            </div>
+            <div class="sparkline-wrap">
+              <span class="muted-label">Recent Performance Sparkline</span>
+              <svg id="sparkline-svg" class="sparkline-svg" viewBox="0 0 260 54" preserveAspectRatio="none"></svg>
+            </div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="card-head">
+              <h2>Confusion &amp; Environment</h2>
+              <span class="badge" id="confusion-badge">Low</span>
+            </div>
+            <div class="kpi-big-num" id="confusion-value">--%</div>
+            <div class="env-metrics">
+              <div class="env-item">
+                <span>Luminance</span>
+                <strong id="luminance-value">--%</strong>
+              </div>
+              <div class="env-item">
+                <span>Audio SNR</span>
+                <strong id="snr-value">-- dB</strong>
+              </div>
+              <div class="env-item">
+                <span>Attendance</span>
+                <strong id="attendance-rate-value">--%</strong>
+              </div>
+              <div class="env-item">
+                <span>Time Saved</span>
+                <strong id="time-saved-dash">--s</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Charts & Edge Media Row -->
+        <div class="charts-grid">
+          <article class="card chart-card">
+            <div class="card-head">
+              <h2>Engagement &amp; Attention Trend</h2>
+              <span class="muted-label">Last 20 Multimodal Windows</span>
+            </div>
+            <svg id="trend-chart-svg" class="trend-svg" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+            <div class="chart-legend">
+              <span><i class="dot dot-eng"></i>Engagement</span>
+              <span><i class="dot dot-att"></i>Attention</span>
+              <span><i class="dot dot-conf"></i>Confusion Index</span>
+            </div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="card-head">
+              <h2>Affective State Donut</h2>
+              <span class="muted-label">Aggregated Class Mood</span>
+            </div>
+            <div class="donut-wrap">
+              <svg id="emotion-donut-svg" class="donut-svg" viewBox="0 0 180 180"></svg>
+              <div class="donut-legend" id="emotion-legend">
+                <div class="emo-row"><i class="dot dot-happy"></i><span>Happy</span><strong id="emo-happy">--%</strong></div>
+                <div class="emo-row"><i class="dot dot-focused"></i><span>Focused</span><strong id="emo-focused">--%</strong></div>
+                <div class="emo-row"><i class="dot dot-confused"></i><span>Confused</span><strong id="emo-confused">--%</strong></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Local Ephemeral Edge Preview + Latest OARR Banner -->
+        <div class="bottom-dash-grid">
+          <article class="card media-card">
+            <div class="card-head">
+              <h2>Ephemeral Edge Sensor Monitor</h2>
+              <span class="badge" id="pixelation-badge">Pixelation ON</span>
+            </div>
+            <div class="media-preview-row">
+              <div class="canvas-frame">
+                <video id="local-video" autoplay muted playsinline hidden></video>
+                <canvas id="privacy-canvas" width="240" height="150"></canvas>
+                <div class="canvas-overlay" id="camera-placeholder">Camera Idle — Using Simulation Telemetry</div>
+              </div>
+              <div class="telemetry-mini">
+                <div class="mini-stat"><span>Skin/Region Motion</span><strong id="edge-motion">0%</strong></div>
+                <div class="mini-stat"><span>Frame Luminance</span><strong id="edge-lum">68%</strong></div>
+                <div class="mini-stat"><span>Web Audio FFT Energy</span><strong id="edge-fft">0%</strong></div>
+                <div class="mini-stat"><span>Estimated SNR</span><strong id="edge-snr">22 dB</strong></div>
+                <p class="privacy-footnote">Frames &amp; FFT buffers remain strictly in browser RAM; zero raw media leaves your device.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card insight-banner">
+            <div class="card-head">
+              <h2>Latest AI Recommendation</h2>
+              <span class="badge" id="dash-alert-badge">Nominal</span>
+            </div>
+            <p class="oarr-summary-line"><strong>Reason:</strong> <span id="dash-oarr-reason">Loading...</span></p>
+            <p class="oarr-summary-line"><strong>Recommend:</strong> <span id="dash-oarr-recommend">Loading...</span></p>
+            <button class="btn btn-secondary" id="btn-goto-analytics">Open OARR &amp; Educator Assistant →</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: ANALYTICS -->
+      <section id="tab-analytics" class="tab-panel" role="tabpanel">
+        <div class="analytics-grid">
+          <!-- Signal Simulator & Fusion Weights -->
+          <article class="card">
+            <div class="card-head">
+              <h2>Multimodal Signal Simulator</h2>
+              <span class="muted-label">Send Custom Telemetry</span>
+            </div>
+            <form id="signal-sim-form" class="slider-form">
+              <label class="slider-row">
+                <span>Video Activity <strong id="val-sim-video">78%</strong></span>
+                <input type="range" id="sim-video" min="0" max="100" value="78" />
+              </label>
+              <label class="slider-row">
+                <span>Audio Activity <strong id="val-sim-audio">62%</strong></span>
+                <input type="range" id="sim-audio" min="0" max="100" value="62" />
+              </label>
+              <label class="slider-row">
+                <span>Text / Chat Participation <strong id="val-sim-text">68%</strong></span>
+                <input type="range" id="sim-text" min="0" max="100" value="68" />
+              </label>
+              <label class="slider-row">
+                <span>Scene Luminance <strong id="val-sim-lum">65%</strong></span>
+                <input type="range" id="sim-lum" min="0" max="100" value="65" />
+              </label>
+              <label class="slider-row">
+                <span>Audio SNR (dB) <strong id="val-sim-snr">22 dB</strong></span>
+                <input type="range" id="sim-snr" min="0" max="40" value="22" />
+              </label>
+              <button type="submit" class="btn btn-primary">Push Multimodal Signal</button>
+            </form>
+
+            <hr class="divider" />
+
+            <div class="card-head">
+              <h3>Fusion Weights</h3>
+              <span class="muted-label" id="weight-sum-label">Normalized sum: 1.00</span>
+            </div>
+            <form id="weights-form" class="slider-form">
+              <label class="slider-row">
+                <span>Video Weight (w_v) <strong id="val-w-video">0.45</strong></span>
+                <input type="range" id="w-video" min="0" max="1" step="0.05" value="0.45" />
+              </label>
+              <label class="slider-row">
+                <span>Audio Weight (w_a) <strong id="val-w-audio">0.35</strong></span>
+                <input type="range" id="w-audio" min="0" max="1" step="0.05" value="0.35" />
+              </label>
+              <label class="slider-row">
+                <span>Text Weight (w_t) <strong id="val-w-text">0.20</strong></span>
+                <input type="range" id="w-text" min="0" max="1" step="0.05" value="0.20" />
+              </label>
+              <button type="submit" class="btn btn-secondary">Save Fusion Weights</button>
+            </form>
+          </article>
+
+          <!-- OARR & Educator Assistant -->
+          <div class="analytics-right">
+            <article class="card">
+              <div class="card-head">
+                <h2>Observe → Analyze → Reason → Recommend</h2>
+                <div class="inline-actions">
+                  <span class="badge" id="oarr-mode-badge">local</span>
+                  <button class="btn btn-primary btn-sm" id="btn-run-reason">Run OARR Cycle</button>
+                </div>
+              </div>
+              <div class="oarr-grid">
+                <div class="oarr-card">
+                  <h4>1. Observe</h4>
+                  <p id="oarr-observe">--</p>
+                </div>
+                <div class="oarr-card">
+                  <h4>2. Analyze</h4>
+                  <p id="oarr-analyze">--</p>
+                </div>
+                <div class="oarr-card">
+                  <h4>3. Reason</h4>
+                  <p id="oarr-reason">--</p>
+                </div>
+                <div class="oarr-card oarr-highlight">
+                  <h4>4. Recommend</h4>
+                  <p id="oarr-recommend">--</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>Educator Assistant Q&amp;A</h2>
+                <span class="muted-label">Grounded in live anonymized metrics</span>
+              </div>
+              <div class="chat-log" id="agent-chat-log">
+                <div class="chat-msg chat-bot">
+                  Ask me about class engagement, confusion triggers, attendance, lighting compensation, or privacy safeguards.
+                </div>
+              </div>
+              <form id="agent-ask-form" class="ask-form">
+                <input
+                  type="text"
+                  id="agent-question-input"
+                  placeholder="e.g., Why did confusion spike, or how many students are absent?"
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Ask Assistant</button>
+              </form>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STUDENTS -->
+      <section id="tab-students" class="tab-panel" role="tabpanel">
+        <div class="students-top card">
+          <div class="attendance-stats">
+            <div class="stat-box"><span>Total</span><strong id="st-total">0</strong></div>
+            <div class="stat-box stat-present"><span>Present</span><strong id="st-present">0</strong></div>
+            <div class="stat-box stat-late"><span>Late</span><strong id="st-late">0</strong></div>
+            <div class="stat-box stat-absent"><span>Absent</span><strong id="st-absent">0</strong></div>
+            <div class="stat-box stat-saved"><span>Roll-Call Saved</span><strong id="st-saved">0s</strong></div>
+          </div>
+          <button class="btn btn-primary" id="btn-auto-scan">Run CV Auto-Attendance Scan</button>
+        </div>
+
+        <div class="students-layout">
+          <article class="card">
+            <div class="card-head">
+              <h2>Anonymized Roster &amp; Manual Overrides</h2>
+              <span class="muted-label">SHA-256 Protected</span>
+            </div>
+            <div class="table-wrap">
+              <table class="roster-table">
+                <thead>
+                  <tr>
+                    <th>Anon ID</th>
+                    <th>Learner</th>
+                    <th>Seat Zone</th>
+                    <th>Status</th>
+                    <th>Source</th>
+                    <th>Confidence</th>
+                    <th>Manual Override</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card enroll-card">
+            <div class="card-head">
+              <h2>Enroll Student</h2>
+              <span class="muted-label">Auto-generates ANON ID</span>
+            </div>
+            <form id="enroll-form" class="stacked-form">
+              <label>
+                <span>Full Name</span>
+                <input type="text" id="enroll-name" placeholder="e.g., Elena Vance" required />
+              </label>
+              <label>
+                <span>Student Code (Optional)</span>
+                <input type="text" id="enroll-code" placeholder="Auto-assigned if blank" />
+              </label>
+              <label>
+                <span>Seat Zone</span>
+                <input type="text" id="enroll-zone" value="Row 4 - Left" />
+              </label>
+              <label>
+                <span>Initial Status</span>
+                <select id="enroll-status">
+                  <option value="Present">Present</option>
+                  <option value="Late">Late</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-primary">Enroll Learner</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: REPORTS -->
+      <section id="tab-reports" class="tab-panel" role="tabpanel">
+        <div class="reports-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Export Session Reports</h2>
+              <span class="badge">Privacy-Safe</span>
+            </div>
+            <p class="muted-copy">
+              Download anonymized classroom attendance rosters, engagement history, low-light boost telemetry,
+              and OARR recommendations in CSV or JSON format.
+            </p>
+            <div class="export-actions">
+              <a class="btn btn-primary" id="export-csv-link" href="/api/reports/export?format=csv" download>Download CSV Report</a>
+              <a class="btn btn-secondary" id="export-json-link" href="/api/reports/export?format=json" download>Download JSON Report</a>
+              <button class="btn btn-secondary" id="btn-preview-report">Refresh JSON Preview</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Live Report Preview</h2>
+              <span class="muted-label">/api/reports/export?format=json</span>
+            </div>
+            <pre class="code-preview" id="report-preview-box">Click "Refresh JSON Preview" or switch to Reports to inspect...</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="tab-panel" role="tabpanel">
+        <div class="settings-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Privacy &amp; AI Configuration</h2>
+              <span class="muted-label">Persisted in SQLite</span>
+            </div>
+            <form id="settings-form" class="stacked-form">
+              <label>
+                <span>Session Name</span>
+                <input type="text" id="set-session-name" />
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="set-privacy-anon" />
+                <span>SHA-256 Student ID Anonymization (<code>ANON-...</code>)</span>
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="set-privacy-pixelate" />
+                <span>Pixelate Local Camera Preview Canvas</span>
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="set-ephemeral-media" />
+                <span>Enforce Ephemeral In-Memory Media Processing</span>
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="set-low-light" />
+                <span>Enable Low-Light Visual Compensation</span>
+              </label>
+
+              <label class="slider-row">
+                <span>Low-Light Luminance Threshold <strong id="val-set-lum">35%</strong></span>
+                <input type="range" id="set-lum-thresh" min="5" max="80" value="35" />
+              </label>
+
+              <label class="slider-row">
+                <span>Audio Noise-Floor Calibration (dB) <strong id="val-set-noise">12 dB</strong></span>
+                <input type="range" id="set-noise-floor" min="1" max="35" value="12" />
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="set-cloud-ai" />
+                <span>Enable Cloud Gemini AI (<code>use_cloud_ai</code>, auto-falls back offline)</span>
+              </label>
+
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+                <button type="button" class="btn btn-danger" id="btn-reset-session">Reset Session Baseline</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>API Key &amp; Runtime Status</h2>
+              <span class="badge" id="settings-api-badge">Checking</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Configured (.env)</span><strong id="api-configured-val">--</strong></div>
+              <div class="kv-row"><span>Masked Key</span><code id="api-masked-val">--</code></div>
+              <div class="kv-row"><span>Storage Engine</span><strong>SQLite3 (Local File)</strong></div>
+              <div class="kv-row"><span>Runtime Stack</span><strong>Python Standard Library</strong></div>
+            </div>
+            <p class="privacy-footnote">
+              Secrets in <code>.env</code> are never sent to the browser. Only the configured boolean and masked suffix are exposed.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

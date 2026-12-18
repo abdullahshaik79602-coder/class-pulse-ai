@@ -1,0 +1,12 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+.git
+.gitignore
+.pytest_cache
+**/__pycache__
+backend/tests
+node_modules
+*.log
+.DS_Store

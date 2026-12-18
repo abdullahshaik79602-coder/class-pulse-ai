@@ -1,0 +1,3 @@
+# ClassPulse AI runs strictly on the Python 3 standard library (zero third-party runtime dependencies).
+# Optional development/testing dependency:
+pytest>=8.0.0
